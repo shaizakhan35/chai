@@ -19,3 +19,38 @@ struct Token {
     std::string text;  // the exact characters, e.g. "42" or "x"
     int line;
 };
+
+// The lexer walks through the code one character at a time and groups
+// characters into tokens, like splitting a sentence into words.
+class Lexer {
+public:
+    explicit Lexer(const std::string& source) : src(source) {}
+
+    // Keep asking for the next token until we reach the end (or an error)
+    std::vector<Token> tokenize() {
+        std::vector<Token> tokens;
+        while (true) {
+            Token t = next();
+            tokens.push_back(t);
+            if (t.type == TokenType::End || t.type == TokenType::Error) break;
+        }
+        return tokens;
+    }
+
+private:
+    std::string src;   // the whole program as text
+    size_t pos = 0;    // where our "finger" is
+    int line = 1;      // which line we're on
+
+    // look at the current character without moving (returns '\0' at the end)
+    char peek() const { return pos < src.size() ? src[pos] : '\0'; }
+    // read the current character and move forward one
+    char advance() { return src[pos++]; }
+
+    Token next() {
+        if (pos >= src.size()) return {TokenType::End, "", line};
+        char c = advance();
+        // we don't know any real tokens yet, so everything is an error for now
+        return {TokenType::Error, std::string("unexpected character '") + c + "'", line};
+    }
+};
