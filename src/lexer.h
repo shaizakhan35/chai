@@ -92,6 +92,13 @@ private:
         return make(TokenType::Identifier, start);
     }
 
+    // If the next character is 'expected', eat it and say yes
+    bool match(char expected) {
+        if (peek() != expected) return false;
+        advance();
+        return true;
+    }
+    
     Token next() {
         skipSpacesAndComments();
         if (pos >= src.size()) return {TokenType::End, "", line};
@@ -100,6 +107,27 @@ private:
 
         if (isDigit(c)) return number(start);
         if (isLetter(c)) return word(start);
+
+        switch (c) {
+            // one-character symbols
+            case '+': return make(TokenType::Plus, start);
+            case '-': return make(TokenType::Minus, start);
+            case '*': return make(TokenType::Star, start);
+            case '/': return make(TokenType::Slash, start);
+            case '(': return make(TokenType::LeftParen, start);
+            case ')': return make(TokenType::RightParen, start);
+            case '{': return make(TokenType::LeftBrace, start);
+            case '}': return make(TokenType::RightBrace, start);
+            case ';': return make(TokenType::Semicolon, start);
+
+            // symbols that might be one OR two characters
+            case '=': return make(match('=') ? TokenType::EqualEqual : TokenType::Equal, start);
+            case '<': return make(match('=') ? TokenType::LessEqual : TokenType::Less, start);
+            case '>': return make(match('=') ? TokenType::GreaterEqual : TokenType::Greater, start);
+            case '!':
+                if (match('=')) return make(TokenType::BangEqual, start);
+                break;  // a lone '!' isn't valid in Chai
+        }
 
         // anything else we don't know yet
         return {TokenType::Error, std::string("unexpected character '") + c + "'", line};

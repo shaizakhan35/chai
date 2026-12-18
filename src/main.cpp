@@ -33,5 +33,13 @@ int main() {
     for (Token t : tokens5) {
         cout << "'" << t.text << "' is type " << static_cast<int>(t.type) << endl;
     }
+
+    // Test 6: symbols, including two-character ones
+    Lexer lexer6("x == 10 <= 3;");
+    vector<Token> tokens6 = lexer6.tokenize();
+    for (Token t : tokens6) {
+        cout << "'" << t.text << "' is type " << static_cast<int>(t.type) << endl;
+    }
+    
     return 0;
 }
