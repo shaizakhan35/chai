@@ -12,7 +12,7 @@ int main() {
     cout << "Tokens found in empty code: " << tokens1.size() << endl;
 
     // Test 2: give the lexer the code "x"
-    Lexer lexer2("x");
+    Lexer lexer2("@");
     vector<Token> tokens2 = lexer2.tokenize();
     Token lastToken = tokens2.back();
     cout << "Last token text: " << lastToken.text << endl;
@@ -26,5 +26,12 @@ int main() {
     Lexer lexer4("// just a note");
     vector<Token> tokens4 = lexer4.tokenize();
     cout << "Tokens found in a comment: " << tokens4.size() << endl;
+
+    // Test 5: a keyword, a name and a number
+    Lexer lexer5("let score 42");
+    vector<Token> tokens5 = lexer5.tokenize();
+    for (Token t : tokens5) {
+        cout << "'" << t.text << "' is type " << static_cast<int>(t.type) << endl;
+    }
     return 0;
 }

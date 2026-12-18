@@ -65,11 +65,43 @@ private:
         }
     }
 
+    // Simple character checks
+    bool isDigit(char c) { return c >= '0' && c <= '9'; }
+    bool isLetter(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'; }
+
+    // Make a token from the text between 'start' and where the finger is now
+    Token make(TokenType type, size_t start) {
+        return {type, src.substr(start, pos - start), line};
+    }
+
+    // A number: keep reading digits
+    Token number(size_t start) {
+        while (isDigit(peek())) advance();
+        return make(TokenType::Number, start);
+    }
+
+    // A word: keep reading letters/digits, then check if it's a keyword
+    Token word(size_t start) {
+        while (isLetter(peek()) || isDigit(peek())) advance();
+        std::string text = src.substr(start, pos - start);
+        if (text == "let") return make(TokenType::Let, start);
+        if (text == "if") return make(TokenType::If, start);
+        if (text == "else") return make(TokenType::Else, start);
+        if (text == "while") return make(TokenType::While, start);
+        if (text == "print") return make(TokenType::Print, start);
+        return make(TokenType::Identifier, start);
+    }
+
     Token next() {
         skipSpacesAndComments();
         if (pos >= src.size()) return {TokenType::End, "", line};
+        size_t start = pos;   // remember where this token begins
         char c = advance();
-        // we don't know any real tokens yet, so everything is an error for now
+
+        if (isDigit(c)) return number(start);
+        if (isLetter(c)) return word(start);
+
+        // anything else we don't know yet
         return {TokenType::Error, std::string("unexpected character '") + c + "'", line};
     
     }
