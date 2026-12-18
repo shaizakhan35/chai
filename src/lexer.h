@@ -99,6 +99,18 @@ private:
         return true;
     }
     
+     // A string: read until the closing quote
+    Token readString(size_t start) {
+        while (peek() != '"' && peek() != '\0') {
+            if (peek() == '\n') line++;   // strings may span lines
+            advance();
+        }
+        if (peek() == '\0') return {TokenType::Error, "string is missing its closing quote", line};
+        advance();  // eat the closing quote
+        // keep only what's between the quotes
+        return {TokenType::String, src.substr(start + 1, pos - start - 2), line};
+    }
+    
     Token next() {
         skipSpacesAndComments();
         if (pos >= src.size()) return {TokenType::End, "", line};
@@ -107,6 +119,7 @@ private:
 
         if (isDigit(c)) return number(start);
         if (isLetter(c)) return word(start);
+        if (c == '"') return readString(start);
 
         switch (c) {
             // one-character symbols

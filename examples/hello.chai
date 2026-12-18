@@ -1,0 +1,7 @@
+// my first Chai program
+let x = 5 + 3;
+if (x >= 8) {
+  print "big";
+} else {
+  print "small";
+}
