@@ -16,5 +16,15 @@ int main() {
     vector<Token> tokens2 = lexer2.tokenize();
     Token lastToken = tokens2.back();
     cout << "Last token text: " << lastToken.text << endl;
+
+     // Test 3: spaces and blank lines before the x
+    Lexer lexer3("   \n\n  x");
+    vector<Token> tokens3 = lexer3.tokenize();
+    cout << "x was found on line: " << tokens3.back().line << endl;
+
+    // Test 4: a comment only
+    Lexer lexer4("// just a note");
+    vector<Token> tokens4 = lexer4.tokenize();
+    cout << "Tokens found in a comment: " << tokens4.size() << endl;
     return 0;
 }

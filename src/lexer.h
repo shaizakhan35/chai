@@ -47,10 +47,30 @@ private:
     // read the current character and move forward one
     char advance() { return src[pos++]; }
 
+    // Jump over anything that isn't part of a token
+    void skipSpacesAndComments() {
+        while (true) {
+            char c = peek();
+            if (c == ' ' || c == '\t' || c == '\r') {
+                advance();                 // a space or tab: skip it
+            } else if (c == '\n') {
+                line++;                    // new line: count it, then skip it
+                advance();
+            } else if (c == '/' && pos + 1 < src.size() && src[pos + 1] == '/') {
+                // a comment: skip everything until the end of the line
+                while (peek() != '\n' && peek() != '\0') advance();
+            } else {
+                break;                     // found something real, stop skipping
+            }
+        }
+    }
+
     Token next() {
+        skipSpacesAndComments();
         if (pos >= src.size()) return {TokenType::End, "", line};
         char c = advance();
         // we don't know any real tokens yet, so everything is an error for now
         return {TokenType::Error, std::string("unexpected character '") + c + "'", line};
+    
     }
 };
